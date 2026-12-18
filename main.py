@@ -267,7 +267,12 @@ def main():
                 continue
             recent_net = sum(v for _, v in coin.recent)
             recent_buy = sum(v for _, v in coin.recent if v > 0)
+            recent_sell = -sum(v for _, v in coin.recent if v < 0)
             if recent_net <= 0 or recent_buy < 0.3:
+                continue
+            # A fresh sell burst inside the flow window is distribution,
+            # not momentum: skip even if lifetime flow still looks fine.
+            if recent_sell > 0.45 * recent_buy:
                 continue
             # Sell pressure must be modest relative to buying.
             if coin.sell_vol > 0.55 * coin.buy_vol:
